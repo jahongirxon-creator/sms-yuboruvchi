@@ -2,6 +2,8 @@ name: APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +34,11 @@ jobs:
         with:
           name: SMS-Yuboruvchi-APK
           path: loyiha/app/build/outputs/apk/release/*.apk
+      - name: Release yaratish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          APK=$(ls loyiha/app/build/outputs/apk/release/*.apk | head -n1)
+          cp "$APK" app-release.apk
+          gh release create "v${{ github.run_number }}" app-release.apk --title "SMS Yuboruvchi v${{ github.run_number }}" --notes "Yangi versiya" --latest
